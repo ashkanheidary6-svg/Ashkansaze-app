@@ -1,5 +1,4 @@
 
-
 name: Build Ashkan Saze APK
 
 on:
@@ -32,28 +31,20 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Show Flutter version
-        run: flutter --version
-
       - name: Check project files
         run: |
           test -f pubspec.yaml
           test -f lib/main.dart
-          echo "Project files found"
 
-      - name: Generate Android project
+      - name: Generate Android project if missing
         run: |
-          flutter create \
-            --platforms=android \
-            --org ir.ashkansaze \
-            --project-name ashkansaze_app \
-            .
-
-      - name: Verify Android files
-        run: |
-          test -d android
-          test -f android/app/build.gradle || test -f android/app/build.gradle.kts
-          echo "Android project is ready"
+          if [ ! -d android ]; then
+            flutter create \
+              --platforms=android \
+              --org ir.ashkansaze \
+              --project-name ashkansaze_app \
+              .
+          fi
 
       - name: Get dependencies
         run: flutter pub get
@@ -71,3 +62,4 @@ jobs:
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 7
+
